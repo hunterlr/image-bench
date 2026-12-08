@@ -1,0 +1,7 @@
+node_modules/
+build/
+dist/
+dist2/
+out/
+*.log
+.DS_Store

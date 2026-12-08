@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>转图坊</title>
+<link rel="icon" href="../build/icon.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ══ 顶栏 ══ -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 32 32" width="25" height="25"><path d="M8.5 22.5L16 8.5l7.5 14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="19" r="2.5" fill="currentColor"/></svg></span>
+      <div class="brand-text"><h1 data-i18n="brand.name">转图坊</h1><p data-i18n="brand.sub">IMAGE BENCH</p></div>
+    </div>
+
+    <div class="topbar-mid">
+      <div class="meter" id="meter">
+        <span class="meter-label" id="meterLabel">就绪</span>
+        <div class="meter-track"><i id="meterFill" style="width:0"></i></div>
+        <button class="mini-btn" id="btnStop" data-i18n="top.stop">停止</button>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="lang-btn" id="btnLang" data-i18n-title="top.lang" title="切换到英文">EN</button>
+      <button class="ghost-btn" id="btnTheme" data-i18n-title="top.theme" title="切换主题"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg></button>
+      <button class="ghost-btn" id="btnClear" data-i18n-title="top.clear" title="清空队列"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2m-6 0l1 12h6l1-12"/></svg></button>
+      <button class="primary-btn" id="btnRun" disabled><span data-i18n="top.run">转换全部</span><kbd id="runCount">0</kbd></button>
+
+      <div class="winctl" id="winCtl">
+        <button id="wMin" data-i18n-title="win.min" title="最小化"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2 6.6h8" stroke="currentColor" stroke-width="1.3"/></svg></button>
+        <button id="wMax" data-i18n-title="win.max" title="最大化"><svg class="i-max" viewBox="0 0 12 12" width="10" height="10"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><svg class="i-restore" viewBox="0 0 12 12" width="10" height="10"><rect x="1.5" y="3.7" width="6.6" height="6.6" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.9 3.4V2.3c0-.44.36-.8.8-.8h4.6c.44 0 .8.36.8.8v4.6c0 .44-.36.8-.8.8h-1.1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button class="close" id="wClose" data-i18n-title="win.close" title="关闭"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.7 2.7l6.6 6.6M9.3 2.7L2.7 9.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ 工作区 ══ -->
+  <main class="workspace">
+
+    <!-- 队列 -->
+    <section class="col queue">
+      <div class="col-head"><h2 data-i18n="queue.title">队列</h2><span class="count" id="queueCount">0</span></div>
+      <div class="source-btns">
+        <button class="soft-btn" id="btnFiles"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h6l2 2h8v10H4z"/></svg><span data-i18n="queue.pickFiles">选文件</span></button>
+        <button class="soft-btn" id="btnFolder"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h5l2 2h9v10H4z"/><path d="M8 13h7" stroke-linecap="round"/></svg><span data-i18n="queue.pickFolder">选文件夹</span></button>
+      </div>
+      <ul class="list" id="list"></ul>
+      <div class="list-empty on" id="listEmpty">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5h18v14H3z"/><path d="M3 15l5-4 4 3 3-3 6 5"/></svg>
+        <p data-i18n="queue.emptyTitle">队列还是空的</p><span data-i18n="queue.emptyHint">拖进来，或用上面的按钮选文件 / 选文件夹</span>
+      </div>
+    </section>
+
+    <!-- 舞台 -->
+    <section class="col stage">
+      <div class="dropzone" id="dropzone">
+        <div class="dz-inner">
+          <div class="dz-ring"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4l4 4"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></div>
+          <h3 data-i18n="dz.title">把图片或文件夹拖到这里</h3>
+          <p data-i18n="dz.desc">JPG · PNG · WebP · AVIF · BMP · TIFF · GIF<br>也可在左侧选择文件或整个文件夹，全程本地处理不联网</p>
+        </div>
+        <div class="dz-foot"><span data-i18n="dz.foot">拖入文件夹会递归读取子目录</span></div>
+      </div>
+
+      <div class="viewer" id="viewer" hidden>
+        <div class="compare" id="compare">
+          <div class="layer before-layer" id="beforeLayer"><img id="imgBefore" alt="" draggable="false"></div>
+          <div class="layer after-layer" id="afterLayer"><img id="imgAfter" alt="" draggable="false"></div>
+          <div class="handle" id="handle"><i></i></div>
+          <span class="tag tag-l"><span data-i18n="v.before">原图</span> <b id="tagBefore">—</b></span>
+          <span class="tag tag-r"><span data-i18n="v.after">结果</span> <b id="tagAfter">—</b></span>
+          <div class="pending" id="pending"><span data-i18n="v.pending">未预览 · 调整右侧参数后这里显示真实压缩结果</span><button class="link-btn" id="btnPreview" data-i18n="v.preview">预览效果</button></div>
+        </div>
+        <div class="viewer-info">
+          <div class="info-name">
+            <strong id="vName">—</strong>
+            <span id="vSub">—</span>
+          </div>
+          <div class="stat-pair">
+            <div class="stat"><em data-i18n="v.from">原图</em><b id="vFrom">—</b></div>
+            <svg class="arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h15m0 0l-5-5m5 5l-5 5"/></svg>
+            <div class="stat"><em data-i18n="v.to">输出</em><b id="vTo">—</b></div>
+            <div class="stat mint"><em data-i18n="v.saved">节省</em><b id="vDelta">—</b></div>
+          </div>
+          <button class="soft-btn wide" id="btnSaveOne" data-i18n="v.saveOne">保存单张</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 参数面板 -->
+    <section class="col panel">
+      <div class="axis-note"><i></i><span data-i18n="axis.note">格式 · 尺寸 · 压缩 三轴独立</span><button class="fx-btn" id="btnFx" type="button"><span data-i18n="fx.entry">效果</span><em id="fxState" data-i18n="fx.off">关</em></button></div>
+      <div class="panel-scroll">
+
+        <!-- ① 格式 -->
+        <div class="field">
+          <div class="field-head"><h4><b>1</b><span data-i18n="f1.title">输出格式</span></h4><span class="hint" id="fmtHint" data-i18n="f1.hintAuto">默认跟随原图</span></div>
+          <div class="segment" id="fmtSeg" data-axis="fmt">
+            <button data-v="auto" class="on" data-i18n="seg.auto">原格式</button>
+            <button data-v="jpeg">JPG</button>
+            <button data-v="png">PNG</button>
+            <button data-v="webp">WebP</button>
+            <button data-v="avif">AVIF</button>
+          </div>
+          <div class="slider-row">
+            <label data-i18n="f1.quality">质量</label><input type="range" id="quality" min="10" max="100" value="82"><output id="qualityOut">82</output>
+            <i class="divider"></i>
+            <label data-i18n="f1.backdrop" data-i18n-title="f1.backdropTip" title="转 JPG 时，透明区域铺成的底色">铺底</label><input type="color" id="matte" value="#ffffff">
+          </div>
+        </div>
+
+        <!-- ② 尺寸 -->
+        <div class="field">
+          <div class="field-head"><h4><b>2</b><span data-i18n="f2.title">目标尺寸</span></h4><span class="hint" id="sizeHint" data-i18n="f2.hint">只填一边即等比缩放</span></div>
+          <div class="dims">
+            <div class="dim"><label data-i18n="f2.w">宽</label><input type="number" id="outW" min="1" max="20000"><span>px</span></div>
+            <button class="lock on" id="btnLock" data-i18n-title="f2.lock" title="锁定比例"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 10V8a4 4 0 018 0v2"/><rect x="5.5" y="10" width="13" height="9" rx="2.5"/></svg></button>
+            <div class="dim"><label data-i18n="f2.h">高</label><input type="number" id="outH" min="1" max="20000"><span>px</span></div>
+          </div>
+          <div class="chips ratio" id="ratioChips">
+            <button data-r="0" class="on" data-i18n="f2.ratioFree">自由</button>
+            <button data-r="1">1:1</button>
+            <button data-r="1.3333333333">4:3</button>
+            <button data-r="0.75">3:4</button>
+            <button data-r="1.7777777778">16:9</button>
+            <button data-r="0.5625">9:16</button>
+            <button data-r="1.5">3:2</button>
+            <button data-r="0.6666666667">2:3</button>
+          </div>
+          <div class="chips" id="sizeChips"><button data-long="800">800</button><button data-long="1200">1200</button><button data-long="1600">1600</button><button data-long="1920">1920</button><button data-pct="50">50%</button></div>
+          <div class="row-2">
+            <div class="sel"><label data-i18n="f2.fit">填满</label><select id="fitMode"><option value="contain" data-i18n="f2.fitContain">等比容纳 · 不裁切</option><option value="cover" data-i18n="f2.fitCover">等比裁剪 · 填满</option><option value="stretch" data-i18n="f2.fitStretch">拉伸变形 · 填满</option></select></div>
+            <label class="check inline"><input type="checkbox" id="noUpscale" checked><span data-i18n="f2.noUpscale">禁止放大</span></label>
+          </div>
+        </div>
+
+        <!-- ③ Web 压缩 -->
+        <div class="field web">
+          <div class="field-head"><h4><b>3</b><span data-i18n="f3.title">Web 压缩</span></h4><span class="hint" data-i18n="f3.hint">类 PS「Web 所用格式」</span></div>
+          <div class="segment" id="webSeg" data-axis="web">
+            <button data-v="off" data-i18n="f3.off">关闭</button>
+            <button data-v="std" class="on" data-i18n="f3.std">标准</button>
+            <button data-v="high" data-i18n="f3.high">高强度</button>
+            <button data-v="max" data-i18n="f3.max">极限</button>
+          </div>
+          <ul class="eff" id="effList"></ul>
+          <label class="check"><input type="checkbox" id="keepIcc" checked><span data-i18n="f3.icc">保留色彩配置文件 ICC（关闭会偏色）</span></label>
+        </div>
+
+      </div>
+
+      <!-- ④ 输出位置：常驻页脚，不参与滚动 -->
+      <div class="panel-foot">
+        <div class="field-head"><h4><b>4</b><span data-i18n="f4.title">输出位置</span></h4><span class="hint" data-i18n="f4.hint">未选则写到源目录内</span></div>
+        <button class="dir-btn" id="btnOutDir"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h5l2 2h9v10H4z"/></svg><span class="dir-text" id="outDirText"></span></button>
+        <div class="row-2">
+          <label class="check inline"><input type="checkbox" id="keepStructure" checked><span data-i18n="f4.keepSub">保留子目录</span></label>
+          <label class="check inline"><input type="checkbox" id="numberDup" checked><span data-i18n="f4.numberDup">同名加序号</span></label>
+        </div>
+        <div class="out-note" data-i18n="f4.note">输出目录在输入目录内部时会自动跳过</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══ 底栏 ══ -->
+  <footer class="statusbar">
+    <span class="dot"></span>
+    <span id="stCount">0 张</span><span class="sep">·</span>
+    <span id="stIn">源 0 B</span><span class="sep">→</span>
+    <span class="est muted" id="stEst">选择图片后这里显示预计体积</span>
+    <span class="grow"></span>
+    <span id="stEngine">libvips 8.15.3 · sharp 0.33.5</span><span class="sep">·</span>
+    <span id="stThreads">并发 2 × 3 线程</span>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div class="tabs" id="fxTabs">
+        <button data-tab="cut" data-i18n="fx.tabCut">去底色</button>
+        <button data-tab="wm" class="on" data-i18n="fx.tabWm">水印</button>
+      </div>
+      <button class="modal-x" id="fxCancel" data-i18n-title="fx.cancel" title="取消"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="fx-controls">
+        <div class="fx-pane" data-pane="cut" hidden>
+          <label class="check"><input type="checkbox" id="cutOn"><span data-i18n="fx.cutOn">启用去底色</span></label>
+          <div class="field-block">
+            <div class="blk-title" data-i18n="fx.cutTarget">背景处理</div>
+            <div class="segment" id="cutMode">
+              <button data-v="transparent" class="on" data-i18n="fx.cutTransparent">变透明</button>
+              <button data-v="replace" data-i18n="fx.cutReplace">换成新底色</button>
+            </div>
+            <div class="swatches" id="cutSwatches">
+              <button data-c="#ffffff" class="on" style="--sw:#ffffff"></button>
+              <button data-c="#438edb" style="--sw:#438edb"></button>
+              <button data-c="#e60012" style="--sw:#e60012"></button>
+              <button data-c="#f2f2f2" style="--sw:#f2f2f2"></button>
+              <button data-c="#dfe6ee" style="--sw:#dfe6ee"></button>
+              <input type="color" id="cutCustom" value="#ffffff">
+            </div>
+            <div class="blk-note" data-i18n="fx.cutId">证件照常用：白 #ffffff · 蓝 #438edb · 红 #e60012</div>
+          </div>
+          <div class="slider-row"><label data-i18n="fx.tolerance">容差</label><input type="range" id="cutTol" min="2" max="60" value="24"><output>24</output></div>
+          <div class="blk-note warn" data-i18n="fx.tolWarn">超过 32 容易从主体上颜色接近背景的部件搭桥渗进去</div>
+          <div class="slider-row"><label data-i18n="fx.feather">羽化</label><input type="range" id="cutFeather" min="0" max="60" value="24"><output>24</output></div>
+          <div class="slider-row"><label data-i18n="fx.despill">去色溢</label><input type="range" id="cutDespill" min="0" max="100" value="75"><output>75</output></div>
+          <div class="blk-note" data-i18n="fx.despillTip">蓝底换白底时肩膀头发边缘会带一圈蓝，这一项沿背景色方向把它减掉</div>
+        </div>
+
+        <div class="fx-pane" data-pane="wm">
+          <div class="field-block">
+            <label class="check"><input type="checkbox" id="wmTextOn"><span data-i18n="fx.textWm">文字水印</span></label>
+            <textarea id="wmText" rows="2" placeholder="&#36716;&#22270;&#22363;&#10;shoppetlane.com"></textarea>
+            <div class="trio">
+              <div class="mini"><label data-i18n="fx.size">字号</label><input type="number" id="wmSize" min="8" max="400" value="36"></div>
+              <div class="mini"><label data-i18n="fx.margin">边距</label><input type="number" id="wmMargin" min="0" max="2000" value="30"></div>
+              <div class="mini"><label data-i18n="fx.color">颜色</label><input type="color" id="wmColor" value="#ffffff"></div>
+            </div>
+            <div class="slider-row"><label data-i18n="fx.opacity">不透明</label><input type="range" id="wmOpacity" min="0" max="100" value="55"><output>55</output></div>
+            <div class="slider-row"><label data-i18n="fx.angle">角度</label><input type="range" id="wmAngle" min="-90" max="90" value="0"><output>0</output></div>
+            <div class="pos-row">
+              <label data-i18n="fx.position">位置</label>
+              <div class="pos-grid" id="wmPos">
+                <button data-p="tl"></button><button data-p="tc"></button><button data-p="tr"></button>
+                <button data-p="ml"></button><button data-p="mc"></button><button data-p="mr"></button>
+                <button data-p="bl"></button><button data-p="bc"></button><button data-p="br" class="on"></button>
+              </div>
+            </div>
+            <div class="row-2">
+              <label class="check inline"><input type="checkbox" id="wmTile"><span data-i18n="fx.tile">平铺整张</span></label>
+              <div class="mini"><label data-i18n="fx.gap">间距</label><input type="number" id="wmGap" min="40" max="1200" value="240"></div>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label class="check"><input type="checkbox" id="wmImgOn"><span data-i18n="fx.imgWm">图片水印（logo）</span></label>
+            <button class="dir-btn" id="btnWmImg" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h5l2 2h9v10H4z"/></svg><span class="dir-text" id="wmImgText" data-i18n="fx.pickImg">选择 logo 图片…</span></button>
+            <div class="trio">
+              <div class="mini"><label data-i18n="fx.scale">占宽%</label><input type="number" id="wmScale" min="1" max="100" value="18"></div>
+              <div class="mini"><label data-i18n="fx.margin">边距</label><input type="number" id="wmImgMargin" min="0" max="2000" value="30"></div>
+              <div class="mini"><label data-i18n="fx.angle">角度</label><input type="number" id="wmImgAngle" min="-90" max="90" value="0"></div>
+            </div>
+            <div class="slider-row"><label data-i18n="fx.opacity">不透明</label><input type="range" id="wmImgOpacity" min="0" max="100" value="85"><output>85</output></div>
+            <div class="pos-row">
+              <label data-i18n="fx.position">位置</label>
+              <div class="pos-grid" id="wmImgPos">
+                <button data-p="tl"></button><button data-p="tc"></button><button data-p="tr"></button>
+                <button data-p="ml"></button><button data-p="mc"></button><button data-p="mr"></button>
+                <button data-p="bl"></button><button data-p="bc"></button><button data-p="br" class="on"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fx-preview">
+        <div class="fx-stage" id="fxStage">
+          <img id="fxBefore" alt="" draggable="false">
+          <img id="fxAfter" alt="" draggable="false">
+        </div>
+        <div class="fx-meta" id="fxMeta">—</div>
+        <div class="blk-note" data-i18n="fx.previewTip">预览走真实管线，和应用后写出的文件一致</div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="fx-summary" id="fxSummary"></span>
+      <span class="grow"></span>
+      <button class="soft-btn" id="fxCancel2" data-i18n="fx.cancel">取消</button>
+      <button class="primary-btn" id="fxApply"><span data-i18n="fx.apply">应用</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="veil"><div><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><p id="veilText">松开，加入队列</p></div></div>
+
+<script src="../shared/rules.js"></script>
+<script src="./i18n.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "name": "image-bench",
+  "productName": "转图坊",
+  "version": "0.1.0",
+  "description": "本地图片批量转换工具",
+  "main": "main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "shot": "node scripts/test-queue.mjs && electron . --shot",
+    "test:engine": "node scripts/test-engine.mjs",
+    "test:queue": "node scripts/test-queue.mjs",
+    "test:cutout": "node scripts/test-cutout.mjs",
+    "test:watermark": "node scripts/test-watermark.mjs",
+    "test": "node scripts/test-engine.mjs && node scripts/test-queue.mjs && node scripts/test-cutout.mjs && node scripts/test-watermark.mjs",
+    "dist": "electron-builder --dir --win -c.directories.output=dist2 && node scripts/finalize-dist.mjs dist2/win-unpacked"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "build": {
+    "appId": "com.imagebench.app",
+    "productName": "转图坊",
+    "electronVersion": "33.4.11",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main/**/*",
+      "worker/**/*",
+      "shared/**/*",
+      "renderer/**/*",
+      "!renderer/assets/**"
+    ],
+    "asar": false,
+    "win": {
+      "target": "dir",
+      "icon": "build/icon.png"
+    }
+  },
+  "dependencies": {
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^24.13.3"
+  }
+}
