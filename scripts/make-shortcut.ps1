@@ -3,7 +3,10 @@
 # so Chinese literals here would turn into mojibake and break parsing.
 # The shortcut name is taken from the exe file name, never hard-coded here.
 
-$Root = 'E:\ai\tool\dist'
+param(
+  # Packaging output directory; defaults to ../dist2 relative to this script.
+  [string]$Root = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist2')
+)
 
 $exe = Get-ChildItem -LiteralPath $Root -Recurse -Filter *.exe -ErrorAction SilentlyContinue |
   Where-Object { $_.Length -gt 500KB } |
